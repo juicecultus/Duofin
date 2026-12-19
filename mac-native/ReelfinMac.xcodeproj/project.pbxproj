@@ -1,0 +1,491 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0F3D063FF7F5669F900602D2 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6F35E3989EC1704D79206B6 /* SettingsView.swift */; };
+		111DA84AA899FF15A91364FD /* DownloadManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1959A7F00FC5F1F2CC61A811 /* DownloadManager.swift */; };
+		1D6FC703DE2FF7EBF2764130 /* MPVUI in Frameworks */ = {isa = PBXBuildFile; productRef = CD8D56662080867D84EC32B9 /* MPVUI */; };
+		457DD344A721FE649C728BF4 /* JellyfinAPI in Frameworks */ = {isa = PBXBuildFile; productRef = FEEC5FCA6F288FF30511C94C /* JellyfinAPI */; };
+		54B50E241BF62872B38D0853 /* NukeUI in Frameworks */ = {isa = PBXBuildFile; productRef = D4D72A9F85BE56D6FAE46406 /* NukeUI */; };
+		568160928E02F35A9141C5CF /* PlayerModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 236741E6527C2BD8CFA218C2 /* PlayerModel.swift */; };
+		57A1DDF4E109A285BDF4B8A9 /* SignInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD54B00F60F5F1CD158BA56B /* SignInView.swift */; };
+		5BF2FB86F541183ABC31BB6B /* DownloadsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34B575DD410E5274AB105613 /* DownloadsView.swift */; };
+		5CAF6953DFC9927FFE234810 /* Prefs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4750904DD0A8E2EFCBD2EB70 /* Prefs.swift */; };
+		67411EFF1FCB08C50FAF4325 /* NowPlaying.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7E7BD870A91FAFC63E43EA2 /* NowPlaying.swift */; };
+		776B66E60BEB352F288BC97D /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35627FB1073254D51195E0FC /* Components.swift */; };
+		7C7C9819F3571A59D85C9454 /* ItemDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05748FEEC5DDD8FBB6217B24 /* ItemDetailView.swift */; };
+		821142EBF468C2E086AD0571 /* MainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DECB74B886673BB385DD353B /* MainView.swift */; };
+		8F58D11C9831A836EE04F66E /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = BB7B61C385FE01BB09DA79C1 /* AppIcon.icon */; };
+		94DFE69167E39E75944F89DE /* PlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CBA680D1A9738874FE44BDF /* PlayerView.swift */; };
+		A60074E0B199EEF7F78B250C /* ReelfinApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B904DBF7492A4411B90959E /* ReelfinApp.swift */; };
+		AFAAEE453109E72EE05346B6 /* Trickplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0C95E7F0B9FE7D3489F5F43 /* Trickplay.swift */; };
+		B48D310A14B63F0BF475213E /* AppSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6CBE33B045F0787566EC2A8 /* AppSession.swift */; };
+		D80D5972847D5DAD3085F736 /* Library.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B470846F8DCD55AD7C7C3FC /* Library.swift */; };
+		E7484FC07D00B8BA2EA46D37 /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF7D72E97469054A37CB3F68 /* LibraryView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		05748FEEC5DDD8FBB6217B24 /* ItemDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemDetailView.swift; sourceTree = "<group>"; };
+		1959A7F00FC5F1F2CC61A811 /* DownloadManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadManager.swift; sourceTree = "<group>"; };
+		236741E6527C2BD8CFA218C2 /* PlayerModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerModel.swift; sourceTree = "<group>"; };
+		34B575DD410E5274AB105613 /* DownloadsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadsView.swift; sourceTree = "<group>"; };
+		35627FB1073254D51195E0FC /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		4750904DD0A8E2EFCBD2EB70 /* Prefs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Prefs.swift; sourceTree = "<group>"; };
+		4CBA680D1A9738874FE44BDF /* PlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerView.swift; sourceTree = "<group>"; };
+		5B470846F8DCD55AD7C7C3FC /* Library.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Library.swift; sourceTree = "<group>"; };
+		673BF3F6FCCEC5FBFA310A25 /* Reelfin.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Reelfin.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		8B904DBF7492A4411B90959E /* ReelfinApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReelfinApp.swift; sourceTree = "<group>"; };
+		B0C95E7F0B9FE7D3489F5F43 /* Trickplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Trickplay.swift; sourceTree = "<group>"; };
+		BB7B61C385FE01BB09DA79C1 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
+		D7E7BD870A91FAFC63E43EA2 /* NowPlaying.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlaying.swift; sourceTree = "<group>"; };
+		DECB74B886673BB385DD353B /* MainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainView.swift; sourceTree = "<group>"; };
+		DF7D72E97469054A37CB3F68 /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
+		F6CBE33B045F0787566EC2A8 /* AppSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSession.swift; sourceTree = "<group>"; };
+		F6F35E3989EC1704D79206B6 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		FD54B00F60F5F1CD158BA56B /* SignInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		58D197A2D187C9ADC8705534 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				457DD344A721FE649C728BF4 /* JellyfinAPI in Frameworks */,
+				1D6FC703DE2FF7EBF2764130 /* MPVUI in Frameworks */,
+				54B50E241BF62872B38D0853 /* NukeUI in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		34E7FF60BB8DD36297EC115C /* Downloads */ = {
+			isa = PBXGroup;
+			children = (
+				1959A7F00FC5F1F2CC61A811 /* DownloadManager.swift */,
+				34B575DD410E5274AB105613 /* DownloadsView.swift */,
+			);
+			path = Downloads;
+			sourceTree = "<group>";
+		};
+		462DE667340BF46D06D564EF /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				4750904DD0A8E2EFCBD2EB70 /* Prefs.swift */,
+				F6F35E3989EC1704D79206B6 /* SettingsView.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		8FD59E4215B9F0C0B348196A /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				35627FB1073254D51195E0FC /* Components.swift */,
+				05748FEEC5DDD8FBB6217B24 /* ItemDetailView.swift */,
+				DF7D72E97469054A37CB3F68 /* LibraryView.swift */,
+				DECB74B886673BB385DD353B /* MainView.swift */,
+				FD54B00F60F5F1CD158BA56B /* SignInView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		B75A963815ACE138C3B8850A /* Player */ = {
+			isa = PBXGroup;
+			children = (
+				D7E7BD870A91FAFC63E43EA2 /* NowPlaying.swift */,
+				236741E6527C2BD8CFA218C2 /* PlayerModel.swift */,
+				4CBA680D1A9738874FE44BDF /* PlayerView.swift */,
+				B0C95E7F0B9FE7D3489F5F43 /* Trickplay.swift */,
+			);
+			path = Player;
+			sourceTree = "<group>";
+		};
+		C145AE84F4887205CEE7673C /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				DD9567955845747A1FD22A3C /* App */,
+				34E7FF60BB8DD36297EC115C /* Downloads */,
+				B75A963815ACE138C3B8850A /* Player */,
+				462DE667340BF46D06D564EF /* Settings */,
+				8FD59E4215B9F0C0B348196A /* Views */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		DD9567955845747A1FD22A3C /* App */ = {
+			isa = PBXGroup;
+			children = (
+				F6CBE33B045F0787566EC2A8 /* AppSession.swift */,
+				5B470846F8DCD55AD7C7C3FC /* Library.swift */,
+				8B904DBF7492A4411B90959E /* ReelfinApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		E4DAC986740959941E2E2DDD /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				BB7B61C385FE01BB09DA79C1 /* AppIcon.icon */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		ECF4098D7AF13BFB7B3D58AB = {
+			isa = PBXGroup;
+			children = (
+				E4DAC986740959941E2E2DDD /* Resources */,
+				C145AE84F4887205CEE7673C /* Sources */,
+				FE15A4058A964D1BE909B3D3 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		FE15A4058A964D1BE909B3D3 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				673BF3F6FCCEC5FBFA310A25 /* Reelfin.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		398428FEA538C9BC9115BDAB /* Reelfin */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 040815F3E70F17D60710D5FD /* Build configuration list for PBXNativeTarget "Reelfin" */;
+			buildPhases = (
+				B99E5D2F708E45154D521202 /* Sources */,
+				B33B5E0388C84DFC64521F94 /* Resources */,
+				58D197A2D187C9ADC8705534 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Reelfin;
+			packageProductDependencies = (
+				FEEC5FCA6F288FF30511C94C /* JellyfinAPI */,
+				CD8D56662080867D84EC32B9 /* MPVUI */,
+				D4D72A9F85BE56D6FAE46406 /* NukeUI */,
+			);
+			productName = Reelfin;
+			productReference = 673BF3F6FCCEC5FBFA310A25 /* Reelfin.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		818263FBDE8702FC882C0115 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					398428FEA538C9BC9115BDAB = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
+					};
+				};
+			};
+			buildConfigurationList = FC6FB915E67633D32A19BBCF /* Build configuration list for PBXProject "ReelfinMac" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = ECF4098D7AF13BFB7B3D58AB;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				05ADFBBF1245F56107E74A1A /* XCRemoteSwiftPackageReference "jellyfin-sdk-swift" */,
+				1BA062C81264CB9C27ED943D /* XCRemoteSwiftPackageReference "MPVUI" */,
+				33B8B5AA2BEA34F7A6DF6162 /* XCRemoteSwiftPackageReference "Nuke" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = FE15A4058A964D1BE909B3D3 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				398428FEA538C9BC9115BDAB /* Reelfin */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		B33B5E0388C84DFC64521F94 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8F58D11C9831A836EE04F66E /* AppIcon.icon in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		B99E5D2F708E45154D521202 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B48D310A14B63F0BF475213E /* AppSession.swift in Sources */,
+				776B66E60BEB352F288BC97D /* Components.swift in Sources */,
+				111DA84AA899FF15A91364FD /* DownloadManager.swift in Sources */,
+				5BF2FB86F541183ABC31BB6B /* DownloadsView.swift in Sources */,
+				7C7C9819F3571A59D85C9454 /* ItemDetailView.swift in Sources */,
+				D80D5972847D5DAD3085F736 /* Library.swift in Sources */,
+				E7484FC07D00B8BA2EA46D37 /* LibraryView.swift in Sources */,
+				821142EBF468C2E086AD0571 /* MainView.swift in Sources */,
+				67411EFF1FCB08C50FAF4325 /* NowPlaying.swift in Sources */,
+				568160928E02F35A9141C5CF /* PlayerModel.swift in Sources */,
+				94DFE69167E39E75944F89DE /* PlayerView.swift in Sources */,
+				5CAF6953DFC9927FFE234810 /* Prefs.swift in Sources */,
+				A60074E0B199EEF7F78B250C /* ReelfinApp.swift in Sources */,
+				0F3D063FF7F5669F900602D2 /* SettingsView.swift in Sources */,
+				57A1DDF4E109A285BDF4B8A9 /* SignInView.swift in Sources */,
+				AFAAEE453109E72EE05346B6 /* Trickplay.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		0D89D7FD0E44F115D0584D42 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ratedcounsel.reelfin.mac;
+				PRODUCT_NAME = Reelfin;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		64BE0881C88779305E89B4C9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		D4513ED592A837F0B2CB2B1B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ratedcounsel.reelfin.mac;
+				PRODUCT_NAME = Reelfin;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		DE7E1F841236095835BAB010 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		040815F3E70F17D60710D5FD /* Build configuration list for PBXNativeTarget "Reelfin" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0D89D7FD0E44F115D0584D42 /* Debug */,
+				D4513ED592A837F0B2CB2B1B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		FC6FB915E67633D32A19BBCF /* Build configuration list for PBXProject "ReelfinMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DE7E1F841236095835BAB010 /* Debug */,
+				64BE0881C88779305E89B4C9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		05ADFBBF1245F56107E74A1A /* XCRemoteSwiftPackageReference "jellyfin-sdk-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/jellyfin/jellyfin-sdk-swift.git";
+			requirement = {
+				kind = exactVersion;
+				version = 3.3.0;
+			};
+		};
+		1BA062C81264CB9C27ED943D /* XCRemoteSwiftPackageReference "MPVUI" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/LePips/MPVUI";
+			requirement = {
+				kind = exactVersion;
+				version = 0.7.0;
+			};
+		};
+		33B8B5AA2BEA34F7A6DF6162 /* XCRemoteSwiftPackageReference "Nuke" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/kean/Nuke";
+			requirement = {
+				kind = exactVersion;
+				version = 13.0.6;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		CD8D56662080867D84EC32B9 /* MPVUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1BA062C81264CB9C27ED943D /* XCRemoteSwiftPackageReference "MPVUI" */;
+			productName = MPVUI;
+		};
+		D4D72A9F85BE56D6FAE46406 /* NukeUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 33B8B5AA2BEA34F7A6DF6162 /* XCRemoteSwiftPackageReference "Nuke" */;
+			productName = NukeUI;
+		};
+		FEEC5FCA6F288FF30511C94C /* JellyfinAPI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 05ADFBBF1245F56107E74A1A /* XCRemoteSwiftPackageReference "jellyfin-sdk-swift" */;
+			productName = JellyfinAPI;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 818263FBDE8702FC882C0115 /* Project object */;
+}
