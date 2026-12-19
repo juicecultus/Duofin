@@ -1,0 +1,15 @@
+{
+  "originHash" : "2e87e31e24c968aa805f824bd62db702a799a114822a3318fea30be79eb56f96",
+  "pins" : [
+    {
+      "identity" : "differencekit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ra1028/DifferenceKit",
+      "state" : {
+        "revision" : "073b9671ce2b9b5b96398611427a1f929927e428",
+        "version" : "1.3.0"
+      }
+    }
+  ],
+  "version" : 3
+}

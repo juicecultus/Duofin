@@ -18,14 +18,17 @@ extension VideoPlayer {
         let renderScale: CGFloat
         let renderOffset: CGSize
         private let zoomFrame: CGRect?
+        private let fitAnchor: CGPoint
 
         init(
             videoSize: CGSize,
             viewportSize: CGSize,
             behavior: ViewState.AspectFillBehavior,
-            zoom: VideoZoom = VideoZoom()
+            zoom: VideoZoom = VideoZoom(),
+            fitAnchor: CGPoint = CGPoint(x: 0.5, y: 0.5)
         ) {
             self.aspectRatio = videoSize.aspectRatio
+            self.fitAnchor = fitAnchor
 
             if let geometry = zoom.geometry, let transform = zoom.transform {
                 let frame = geometry.frame(at: transform.scale, offset: transform.offset)
@@ -44,7 +47,10 @@ extension VideoPlayer {
                 self.behavior = behavior
                 self.renderSize = geometry.size
                 self.renderScale = geometry.scale
-                self.renderOffset = .zero
+                self.renderOffset = behavior == .fit ? CGSize(
+                    width: (viewportSize.width - geometry.size.width * geometry.scale) * (fitAnchor.x - 0.5),
+                    height: (viewportSize.height - geometry.size.height * geometry.scale) * (fitAnchor.y - 0.5)
+                ) : .zero
                 self.zoomFrame = nil
             }
         }
@@ -79,19 +85,46 @@ extension VideoPlayer {
             guard size.width.isFinite, size.height.isFinite else { return bounds }
 
             return CGRect(
-                x: bounds.midX - size.width / 2,
-                y: bounds.midY - size.height / 2,
+                x: bounds.minX + (bounds.width - size.width) * (behavior == .fit ? fitAnchor.x : 0.5),
+                y: bounds.minY + (bounds.height - size.height) * (behavior == .fit ? fitAnchor.y : 0.5),
                 width: size.width,
                 height: size.height
             )
         }
 
         #if os(iOS)
+        /// Move existing letterbox space to the camera edge, without shrinking
+        /// the video canvas or applying safe-area padding.
+        static func fitAnchor(
+            viewportSize: CGSize,
+            isHingeClosed: Bool,
+            cameraInsets: EdgeInsets,
+            layoutDirection: LayoutDirection = .leftToRight
+        ) -> CGPoint {
+            guard isHingeClosed, viewportSize.width > viewportSize.height else {
+                return CGPoint(x: 0.5, y: 0.5)
+            }
+
+            if cameraInsets.top > cameraInsets.bottom {
+                return CGPoint(x: 0.5, y: 1)
+            }
+            if cameraInsets.bottom > cameraInsets.top {
+                return CGPoint(x: 0.5, y: 0)
+            }
+            if cameraInsets.leading != cameraInsets.trailing {
+                let cameraOnLeading = cameraInsets.leading > cameraInsets.trailing
+                let cameraOnLeft = layoutDirection == .leftToRight ? cameraOnLeading : !cameraOnLeading
+                return CGPoint(x: cameraOnLeft ? 1 : 0, y: 0.5)
+            }
+            return CGPoint(x: 0.5, y: 0.5)
+        }
+
         static func padding(
             insets: EdgeInsets,
-            behavior: ViewState.AspectFillBehavior
+            behavior: ViewState.AspectFillBehavior,
+            respectsSafeArea: Bool = true
         ) -> EdgeInsets {
-            guard behavior == .fit else { return .init() }
+            guard respectsSafeArea, behavior == .fit else { return .init() }
 
             let horizontalInset = max(insets.leading, insets.trailing)
             let verticalInset = max(insets.top, insets.bottom)
@@ -111,18 +144,22 @@ extension VideoPlayer {
         @Environment(ViewState.self)
         private var viewState
 
+        @Environment(\.layoutDirection)
+        private var layoutDirection
+
         let videoSize: () -> CGSize
 
         @ViewBuilder
         let content: (VideoLayout) -> Content
 
-        private var viewport: some View {
+        private func viewport(fitAnchor: CGPoint = CGPoint(x: 0.5, y: 0.5)) -> some View {
             GeometryReader { viewport in
                 content(VideoLayout(
                     videoSize: videoSize(),
                     viewportSize: viewport.size,
                     behavior: viewState.aspectFillBehavior,
-                    zoom: viewState.zoom
+                    zoom: viewState.zoom,
+                    fitAnchor: fitAnchor
                 ))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .transaction { transaction in
@@ -142,7 +179,18 @@ extension VideoPlayer {
                     let measuredInsets = notchMeasurement?.videoInsets ?? (usesSystemSafeArea
                         ? (notchMeasurement?.systemInsets ?? geometry.safeAreaInsets)
                         : (notchMeasurement?.insets ?? .init()))
-                    let fitInsets = VideoLayout.padding(insets: measuredInsets, behavior: .fit)
+                    let fitInsets = VideoLayout.padding(
+                        insets: measuredInsets,
+                        behavior: .fit,
+                        respectsSafeArea: notchMeasurement?.hasHinge != true
+                    )
+                    let fitAnchor = VideoLayout.fitAnchor(
+                        viewportSize: geometry.size,
+                        isHingeClosed: notchMeasurement?.isHingeClosed == true,
+                        cameraInsets: notchMeasurement?.videoInsets ??
+                            (notchMeasurement.flatMap { $0.cutout == nil ? nil : $0.insets } ?? .init()),
+                        layoutDirection: layoutDirection
+                    )
 
                     let zoomGeometry = VideoZoom.Geometry(
                         videoSize: videoSize(),
@@ -152,10 +200,11 @@ extension VideoPlayer {
                             y: fitInsets.top,
                             width: geometry.size.width - fitInsets.leading - fitInsets.trailing,
                             height: geometry.size.height - fitInsets.top - fitInsets.bottom
-                        )
+                        ),
+                        fitAnchor: fitAnchor
                     )
 
-                    viewport
+                    viewport(fitAnchor: fitAnchor)
                         .padding(viewState.zoom.transform == nil && viewState.aspectFillBehavior == .fit ? fitInsets : .init())
                         .opacity(viewState.aspectFillBehavior != .fit || notchMeasurement != nil ? 1 : 0)
                         .animation(.easeInOut(duration: 0.2), value: viewState.aspectFillBehavior)
@@ -169,7 +218,7 @@ extension VideoPlayer {
                 .ignoresSafeArea(.container)
             }
             #else
-            viewport
+            viewport()
                 .animation(.easeInOut(duration: 0.2), value: viewState.aspectFillBehavior)
                 .ignoresSafeArea(.container)
             #endif

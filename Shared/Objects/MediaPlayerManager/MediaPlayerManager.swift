@@ -77,7 +77,7 @@ final class MediaPlayerManager {
         stop()
 
         var intent = intent
-        if intent.queue == nil, intent.item.type == .episode {
+        if intent.queue == nil, intent.item.type == .episode, intent.configuration.downloadID == nil {
             intent.queue = EpisodeMediaPlayerQueue()
         }
 

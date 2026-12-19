@@ -14,10 +14,14 @@ guard CommandLine.arguments.count == 1 || CommandLine.arguments.count == 3 else 
     exit(1)
 }
 
-let fileURL = URL(fileURLWithPath: CommandLine.arguments.count == 3
-    ? CommandLine.arguments[1] : "Translations/en.lproj/Localizable.strings")
-let outputURL = URL(fileURLWithPath: CommandLine.arguments.count == 3
-    ? CommandLine.arguments[2] : "Shared/Strings/Strings.swift")
+let fileURL = URL(
+    fileURLWithPath: CommandLine.arguments.count == 3
+        ? CommandLine.arguments[1] : "Translations/en.lproj/Localizable.strings"
+)
+let outputURL = URL(
+    fileURLWithPath: CommandLine.arguments.count == 3
+        ? CommandLine.arguments[2] : "Shared/Strings/Strings.swift"
+)
 
 // This regular expression pattern matches lines of the format:
 // "Key" = "Value";

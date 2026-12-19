@@ -192,11 +192,15 @@ private struct UserViewLibraryGridElement: View {
         } label: {
             ImageView(imageSources)
                 .image { image in
-                    if isTitleLabelVisible {
-                        titleLabelOverlay(with: image)
-                    } else {
-                        image
-                    }
+                    Color.clear
+                        .overlay { image.scaledToFill() }
+                        .clipped()
+                        .overlay {
+                            if isTitleLabelVisible {
+                                Color.black.opacity(0.5)
+                                titleLabel.foregroundStyle(.white)
+                            }
+                        }
                 }
                 .placeholder { imageSource in
                     titleLabelOverlay(with: DefaultPlaceholderView(blurHash: imageSource.blurHash))
@@ -295,6 +299,9 @@ private struct UserViewLibraryListElement: View {
                 .opacity(0.75)
 
             ImageView(imageSources)
+                .image { image in
+                    Color.clear.overlay { image.scaledToFill() }.clipped()
+                }
                 .placeholder { imageSource in
                     DefaultPlaceholderView(blurHash: imageSource.blurHash)
                 }

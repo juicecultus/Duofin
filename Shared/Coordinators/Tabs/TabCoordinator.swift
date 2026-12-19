@@ -22,10 +22,16 @@ final class TabCoordinator: ObservableObject {
         publisher: TabItemSelectedPublisher
     )
 
+    private(set) var previousContentTabID: String?
+
     @Published
     var selectedTabID: String! = nil {
         didSet {
             guard let tab = tabs.first(property: \.item.id, equalTo: selectedTabID) else { return }
+
+            if let oldValue, oldValue != TabItem.search.id {
+                previousContentTabID = oldValue
+            }
 
             tab.publisher.send(
                 .init(

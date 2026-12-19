@@ -42,6 +42,14 @@ extension ItemView {
                         .frame(height: UIDevice.isTV ? 75 : 44)
                 }
 
+                #if os(iOS)
+                if provider.item.type == .movie || provider.item.type == .episode {
+                    OriginalDownloadButton(item: provider.item)
+                } else if provider.item.type == .series || provider.item.type == .season || provider.item.type == .boxSet {
+                    BatchDownloadButton(item: provider.item)
+                }
+                #endif
+
                 ItemActionButtons(
                     provider: provider,
                     buttons: visible,

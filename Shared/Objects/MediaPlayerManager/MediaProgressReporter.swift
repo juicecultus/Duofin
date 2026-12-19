@@ -64,6 +64,12 @@ final class MediaProgressReporter {
         info.positionTicks = mediaSession?.observedSeconds.ticks
         info.sessionID = item.playSessionID
 
+        #if os(iOS)
+        if item.url.isFileURL, let id = item.configuration.downloadID {
+            VideoDownloads.shared.record(id, ticks: info.positionTicks, stopped: true)
+            return
+        }
+        #endif
         enqueue(Paths.reportPlaybackStopped(info))
     }
 
@@ -80,6 +86,15 @@ final class MediaProgressReporter {
         info.positionTicks = mediaSession?.observedSeconds.ticks
         info.sessionID = item.playSessionID
         info.subtitleStreamIndex = item.selectedSubtitleStreamIndex ?? -1
+
+        #if os(iOS)
+        if item.url.isFileURL, let id = item.configuration.downloadID {
+            if !isStart {
+                VideoDownloads.shared.record(id, ticks: info.positionTicks, stopped: false)
+            }
+            return
+        }
+        #endif
 
         let report = PlaybackStateReport(info: info, secondarySubtitleStreamIndex: item.selectedSecondarySubtitleStreamIndex ?? -1)
         enqueue(report.request(isStart: isStart), isProgress: !isStart)

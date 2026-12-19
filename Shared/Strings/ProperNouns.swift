@@ -129,7 +129,7 @@ extension L10n {
 
     // MARK: - Brands
 
-    static let swiftfin = "Duofin"
+    static let swiftfin = "Reelfin"
     static let jellyfin = "Jellyfin"
 
     // MARK: - Platforms

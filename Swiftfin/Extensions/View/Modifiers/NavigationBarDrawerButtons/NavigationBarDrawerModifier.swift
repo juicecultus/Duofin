@@ -10,9 +10,6 @@ import SwiftUI
 
 struct NavigationBarFilterDrawerModifier: ViewModifier {
 
-    @Environment(\.duoGeometry)
-    private var duoGeometry
-
     @FocusState
     private var focusedFilter: FilterTrack.FocusTarget?
 
@@ -27,10 +24,13 @@ struct NavigationBarFilterDrawerModifier: ViewModifier {
                 FilterTrack(viewModel: viewModel, types: types, focus: $focusedFilter)
             }
         }
-        .contentMargins(.horizontal, 16, for: .scrollContent)
-        .padding(.bottom, 5)
+        .contentMargins(.horizontal, 0, for: .scrollContent)
         .scrollIndicators(.hidden)
-        .padding(.horizontal, max(duoGeometry.safeArea.left, duoGeometry.safeArea.right))
+        .frame(maxWidth: .infinity)
+        .clipped()
+        .padding(.horizontal, EdgeInsets.itemSpacing)
+        .padding(.bottom, 5)
+        .accessibilityIdentifier("library.filters.row")
     }
 
     func body(content: Content) -> some View {

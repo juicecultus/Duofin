@@ -9,13 +9,15 @@
 import SwiftUI
 
 extension EnvironmentValues {
-    @Entry var duoGeometry: DuoGeometry = DuoGeometry()
+    @Entry
+    var duoGeometry: DuoGeometry = DuoGeometry()
 }
 
 /// Full-width empty states follow the same horizontal centre as the media
 /// canvas. This remains local to each navigation pane, including sheets.
 private struct DuoCenteredState: ViewModifier {
-    @Environment(\.duoGeometry) private var geometry
+    @Environment(\.duoGeometry)
+    private var geometry
 
     func body(content: Content) -> some View {
         content
@@ -26,7 +28,6 @@ private struct DuoCenteredState: ViewModifier {
 }
 
 extension View {
-    @ViewBuilder
     func duoCenteredState() -> some View {
         #if os(iOS)
         modifier(DuoCenteredState())

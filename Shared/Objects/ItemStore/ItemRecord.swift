@@ -116,12 +116,26 @@ final class ItemRecord: Identifiable {
             if let incoming = patch.value.userData {
                 if userDataRevisions.accepts(revision) {
                     let existing = try JSONSerialization.encode(previous.userData ?? UserItemDataDto(key: incoming.key))
+                    // A later HTTP request can still contain an older server
+                    // snapshot. Request revisions alone cannot order playback
+                    // data returned by different list/detail endpoints.
+                    let stalePlayback = !patch.userDataIsAuthoritative &&
+                        incoming.lastPlayedDate.map { incomingDate in
+                            previous.userData?.lastPlayedDate.map { incomingDate < $0 } ?? false
+                        } == true
+                    let playbackFields: Set<String> = [
+                        "PlaybackPositionTicks", "PlayedPercentage", "LastPlayedDate", "PlayCount", "Played",
+                    ]
+                    let selectedFields = stalePlayback
+                        ? (patch.scope == .fullItem ? patch.userDataFields.union(existing.keys) : patch.userDataFields)
+                        .subtracting(playbackFields)
+                        : patch.userDataFields
                     let merged = try userDataRevisions.merge(
                         existing,
                         with: JSONSerialization.encode(incoming),
-                        presentFields: patch.userDataFields,
+                        presentFields: selectedFields,
                         revision: revision,
-                        replacing: patch.scope == .fullItem
+                        replacing: patch.scope == .fullItem && !stalePlayback
                     )
 
                     value.userData = try JSONSerialization.decode(UserItemDataDto.self, from: merged)
@@ -150,10 +164,15 @@ final class ItemRecord: Identifiable {
         var updatedMetadata = value
         updatedMetadata.userData = nil
 
+        // List and detail endpoints can use different server bookkeeping keys
+        // for the same item. That alone must not restart collection refreshes.
+        var previousUserData = previous.userData
+        previousUserData?.key = value.userData?.key ?? ""
+
         let update = ItemStore.Update(
             itemID: id,
             metadataChanged: previousMetadata != updatedMetadata || previousProgramID != currentProgram?.id,
-            userDataChanged: previous.userData != value.userData
+            userDataChanged: previousUserData != value.userData
         )
 
         if value != metadata {

@@ -39,6 +39,13 @@ final class LibraryPageState {
         return try response.patches()
     }
 
+    /// A page assembled in the app from several queries; it is always the whole list.
+    func items(assembled result: BaseItemDtoQueryResult) throws -> [ItemPatch] {
+        serverItemCount = result.items?.count ?? 0
+        totalRows = pageOffset + (result.items?.count ?? 0)
+        return try Array(result.patches())
+    }
+
     func items(from response: Response<[BaseItemDto]>) throws -> [ItemPatch] {
         serverItemCount = response.value.count
         totalRows = response.value.count

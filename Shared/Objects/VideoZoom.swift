@@ -165,7 +165,7 @@ struct VideoZoom {
         let fitFrame: CGRect
         let fillScale: CGFloat
 
-        init?(videoSize: CGSize, viewportSize: CGSize, fitViewport: CGRect) {
+        init?(videoSize: CGSize, viewportSize: CGSize, fitViewport: CGRect, fitAnchor: CGPoint = CGPoint(x: 0.5, y: 0.5)) {
             guard [
                 videoSize.width,
                 videoSize.height,
@@ -181,8 +181,8 @@ struct VideoZoom {
 
             self.viewportSize = viewportSize
             self.fitFrame = CGRect(
-                x: fitViewport.midX - size.width / 2,
-                y: fitViewport.midY - size.height / 2,
+                x: fitViewport.minX + (fitViewport.width - size.width) * fitAnchor.x,
+                y: fitViewport.minY + (fitViewport.height - size.height) * fitAnchor.y,
                 width: size.width,
                 height: size.height
             )

@@ -28,6 +28,9 @@ struct ItemPatch {
     let userDataFields: Set<String>
     let program: [String: Any]?
     let scope: Scope
+    // Explicit user-data writes and socket events are authoritative even when
+    // marking an item unplayed clears or retains its last-played timestamp.
+    let userDataIsAuthoritative: Bool
 
     /// Builds a patch when field presence is already known, such as a user-data update
     init(
@@ -35,13 +38,15 @@ struct ItemPatch {
         fields: Set<String>,
         userDataFields: Set<String> = [],
         program: [String: Any]? = nil,
-        scope: Scope = .partial
+        scope: Scope = .partial,
+        userDataIsAuthoritative: Bool = false
     ) {
         self.value = value
         self.fields = fields
         self.userDataFields = userDataFields
         self.program = program
         self.scope = scope
+        self.userDataIsAuthoritative = userDataIsAuthoritative
     }
 
     /// Preserves field presence so explicit nulls can clear stored values

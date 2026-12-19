@@ -13,7 +13,8 @@ import SwiftUI
 
 struct SettingsView: View {
 
-    @State private var showingSupport = false
+    @State
+    private var showingSupport = false
 
     #if os(iOS)
     @Default(.userAppearance)
@@ -37,7 +38,7 @@ struct SettingsView: View {
             customizeSection
             #if os(iOS)
             Section {
-                Button("Support Duofin", systemImage: "heart") { showingSupport = true }
+                Button("Support Reelfin", systemImage: "heart") { showingSupport = true }
                     .accessibilityIdentifier("settings.support")
             }
             #endif

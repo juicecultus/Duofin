@@ -37,7 +37,6 @@ extension SelectUserView {
                 .glassEffect(in: .circle)
         }
 
-        @ViewBuilder
         private var addUserButton: some View {
             Button(action: action) {
                 #if os(tvOS)
@@ -71,7 +70,10 @@ extension SelectUserView {
             GeometryReader { geometry in
                 let columns = columns(for: geometry.size.width)
                 addUserButton
-                    .frame(maxWidth: min(UIDevice.isTV ? .infinity : 160, (geometry.size.width - EdgeInsets.edgePadding * (columns + 1)) / columns))
+                    .frame(maxWidth: min(
+                        UIDevice.isTV ? .infinity : 160,
+                        (geometry.size.width - EdgeInsets.edgePadding * (columns + 1)) / columns
+                    ))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .focusSection()
             }

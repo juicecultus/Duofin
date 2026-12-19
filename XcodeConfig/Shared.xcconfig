@@ -8,6 +8,6 @@
 
 DEVELOPMENT_TEAM = 
 PRODUCT_BUNDLE_IDENTIFIER = com.ratedcounsel.swiftfin.duo
-SWIFTFIN_DISPLAY_NAME = Duofin
+SWIFTFIN_DISPLAY_NAME = Reelfin
 
 #include? "DevelopmentTeam.xcconfig"

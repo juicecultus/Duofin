@@ -26,7 +26,11 @@ struct NotchMeasurement: Equatable, Sendable {
     let insets: EdgeInsets
 
     /// Public occlusion geometry determines where video pixels can be drawn.
-    var videoInsets: EdgeInsets? = nil
+    var videoInsets: EdgeInsets?
+
+    /// Hinged devices use the whole video canvas, independently of control insets.
+    var hasHinge = false
+    var isHingeClosed = false
 }
 
 struct NotchReader<Content: View>: View {
@@ -55,7 +59,9 @@ enum NotchDeviceReader {
 
     static func measure(
         _ view: UIView,
-        layoutDirection: LayoutDirection = .leftToRight
+        layoutDirection: LayoutDirection = .leftToRight,
+        hasHinge: Bool = false,
+        isHingeClosed: Bool = false
     ) -> NotchMeasurement? {
         guard let window = view.window,
               view.bounds.width > 0,
@@ -83,7 +89,9 @@ enum NotchDeviceReader {
             size: bounds.size,
             cutout: nil,
             systemInsets: system,
-            insets: system
+            insets: system,
+            hasHinge: hasHinge,
+            isHingeClosed: isHingeClosed
         )
 
         if #available(iOS 27.1, *) {
@@ -91,6 +99,7 @@ enum NotchDeviceReader {
             for region in view.reservedRegions(kind: .occlusion) where region.isActive {
                 guard let inset = cutoutInsets(enclosing: region.frame, in: bounds.size, layoutDirection: layoutDirection)
                 else { continue }
+
                 videoInsets.top = max(videoInsets.top, inset.top)
                 videoInsets.leading = max(videoInsets.leading, inset.leading)
                 videoInsets.bottom = max(videoInsets.bottom, inset.bottom)
@@ -127,7 +136,9 @@ enum NotchDeviceReader {
             cutout: rect,
             systemInsets: system,
             insets: insets,
-            videoInsets: fallback.videoInsets
+            videoInsets: fallback.videoInsets,
+            hasHinge: hasHinge,
+            isHingeClosed: isHingeClosed
         )
     }
 
@@ -211,7 +222,33 @@ private final class NotchProbe: UIView {
 
     private var geometryObservation: NSKeyValueObservation?
 
+    private(set) var hasHinge = false
+    private(set) var isHingeClosed = false
+
     var onLayout: (() -> Void)?
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+
+        if #available(iOS 27.1, *) {
+            addInteraction(UIHingeInteraction { [weak self] _, update in
+                guard let self else { return }
+
+                let hasHinge = update.hinge != nil
+                let isHingeClosed = update.hinge?.status == .closed
+                guard self.hasHinge != hasHinge || self.isHingeClosed != isHingeClosed else { return }
+
+                self.hasHinge = hasHinge
+                self.isHingeClosed = isHingeClosed
+                self.onLayout?()
+            })
+        }
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) is unavailable")
+    }
 
     override func layoutSubviews() {
         super.layoutSubviews()
@@ -260,7 +297,12 @@ private struct NotchMeasurementReader: UIViewRepresentable {
         view.onLayout = { [weak view, weak coordinator] in
             guard let view,
                   let coordinator,
-                  let value = NotchDeviceReader.measure(view, layoutDirection: layoutDirection),
+                  let value = NotchDeviceReader.measure(
+                      view,
+                      layoutDirection: layoutDirection,
+                      hasHinge: view.hasHinge,
+                      isHingeClosed: view.isHingeClosed
+                  ),
                   coordinator.last != value
             else { return }
 
@@ -270,7 +312,12 @@ private struct NotchMeasurementReader: UIViewRepresentable {
                 guard let view,
                       let coordinator,
                       coordinator.last == value,
-                      NotchDeviceReader.measure(view, layoutDirection: layoutDirection) == value
+                      NotchDeviceReader.measure(
+                          view,
+                          layoutDirection: layoutDirection,
+                          hasHinge: view.hasHinge,
+                          isHingeClosed: view.isHingeClosed
+                      ) == value
                 else { return }
 
                 coordinator.onChange?(value)

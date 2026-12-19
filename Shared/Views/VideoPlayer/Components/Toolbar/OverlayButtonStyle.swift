@@ -77,8 +77,9 @@ extension VideoPlayer.PlaybackControls {
 
         private func label(_ configuration: Configuration) -> some View {
             configuration.label
-                .foregroundStyle(isEnabled ? isFocused ? AnyShapeStyle(Color.black) : AnyShapeStyle(HierarchicalShapeStyle.primary) :
-                    AnyShapeStyle(Color.gray)
+                .foregroundStyle(
+                    isEnabled ? isFocused ? AnyShapeStyle(Color.black) : AnyShapeStyle(HierarchicalShapeStyle.primary) :
+                        AnyShapeStyle(Color.gray)
                 )
                 .labelStyle(.iconOnly)
                 // Menu's outer frame does not size the styled label or its focus surface.

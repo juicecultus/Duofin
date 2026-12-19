@@ -20,8 +20,10 @@ struct RootView: View {
             case .initial:
                 ProgressView()
                     .duoCenteredState()
+
             case .error:
                 ErrorView(error: rootCoordinator.error ?? ErrorMessage(L10n.unknownError))
+
             case .ready:
                 UserSessionRootView()
             }

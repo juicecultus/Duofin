@@ -7,10 +7,52 @@
 //
 
 import Defaults
+import FactoryKit
 import JellyfinAPI
 import SwiftUI
 
+/// The series the server counts as 4K.
+///
+/// A series has no resolution of its own; the server decides from its episodes.
+/// That answer only comes from a filtered query, so it is fetched once and kept
+/// here for the poster badge.
+@MainActor
+final class FourKSeriesIndex: ObservableObject {
+
+    static let shared = FourKSeriesIndex()
+
+    @Published
+    private(set) var ids: Set<String> = []
+
+    private var loadedFor: String?
+    private var loadedAt: Date?
+
+    func refreshIfNeeded() {
+        guard let session = Container.shared.currentUserSession() else { return }
+
+        if loadedFor == session.user.id, let loadedAt, Date().timeIntervalSince(loadedAt) < 600 { return }
+        loadedFor = session.user.id
+        loadedAt = Date()
+
+        Task {
+            var parameters = Paths.GetItemsParameters()
+            parameters.userID = session.user.id
+            parameters.isRecursive = true
+            parameters.includeItemTypes = [.series]
+            parameters.isIs4K = true
+            parameters.limit = 2000
+            parameters.enableUserData = false
+            if let items = try? await session.client.send(Paths.getItems(parameters: parameters)).value.items {
+                ids = Set(items.compactMap(\.id))
+            }
+        }
+    }
+}
+
 struct PosterIndicatorsOverlay: View {
+
+    @ObservedObject
+    private var fourKSeries = FourKSeriesIndex.shared
 
     @Default(.accentColor)
     private var accentColor
@@ -41,6 +83,17 @@ struct PosterIndicatorsOverlay: View {
             !item.isLiveStream &&
             item.userData?.isPlayed == false &&
             (item.userData?.playbackPositionTicks ?? 0) == 0
+    }
+
+    /// Ultra HD video, including wide 2.39:1 encodes.
+    private var is4K: Bool {
+        let video = item.mediaStreams?.first { $0.type == .video }
+        let width = item.width ?? video?.width ?? 0
+        let height = item.height ?? video?.height ?? 0
+        if width >= 3800 || height >= 2100 { return true }
+        if item.type == .series, let id = item.id, fourKSeries.ids.contains(id) { return true }
+        // A series has no resolution of its own, so it counts when it carries a 4K tag.
+        return item.tags?.contains { $0.localizedCaseInsensitiveContains("4K") } ?? false
     }
 
     private var showsProgressIndicator: Bool {
@@ -97,6 +150,18 @@ struct PosterIndicatorsOverlay: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                 }
 
+                if is4K {
+                    Text("4K")
+                        .font(.caption2.weight(.heavy))
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 2)
+                        .background(.black.opacity(0.7), in: RoundedRectangle(cornerRadius: 4))
+                        .foregroundStyle(.white)
+                        .padding(UIDevice.isTV ? 10 : 5)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                        .accessibilityLabel("4K")
+                }
+
                 if !showsProgressIndicator {
                     Quadrant(.bottomTrailing) {
                         bottomIndicators
@@ -117,6 +182,7 @@ struct PosterIndicatorsOverlay: View {
             }
         }
         .opacity(isSelected ? 0.85 : 1)
+        .onAppear { fourKSeries.refreshIfNeeded() }
         .posterCornerRadius(posterDisplayType)
     }
 }

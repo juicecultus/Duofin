@@ -7,6 +7,7 @@
 //
 
 import Defaults
+import Network
 import SwiftUI
 
 #if os(iOS)
@@ -18,6 +19,16 @@ private let buttonHeight: CGFloat = 75
 private let buttonMaxSize: CGFloat = 600
 private let iconSize: CGFloat = 144
 #endif
+
+/// Reports whether the device has a usable network path, starting with the current state.
+private func networkAvailability() -> AsyncStream<Bool> {
+    AsyncStream { continuation in
+        let monitor = NWPathMonitor()
+        monitor.pathUpdateHandler = { continuation.yield($0.status == .satisfied) }
+        continuation.onTermination = { _ in monitor.cancel() }
+        monitor.start(queue: .global(qos: .utility))
+    }
+}
 
 struct ErrorView<ErrorType: Error>: View {
 
@@ -86,5 +97,23 @@ struct ErrorView<ErrorType: Error>: View {
         .focusSection()
         .edgePadding()
         .duoCenteredState()
+        .task {
+            // Retry once by itself when the network comes back while this error is showing.
+            guard let refresh else { return }
+
+            var wasOffline = false
+            for await isOnline in networkAvailability() {
+                if !isOnline {
+                    wasOffline = true
+                } else if wasOffline {
+                    // Let DHCP and DNS settle before the request.
+                    try? await Task.sleep(for: .seconds(2))
+                    guard !Task.isCancelled else { return }
+
+                    await refresh()
+                    return
+                }
+            }
+        }
     }
 }

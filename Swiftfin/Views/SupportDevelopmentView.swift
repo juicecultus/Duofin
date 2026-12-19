@@ -1,3 +1,11 @@
+//
+// Swiftfin is subject to the terms of the Mozilla Public
+// License, v2.0. If a copy of the MPL was not distributed with this
+// file, you can obtain one at https://mozilla.org/MPL/2.0/.
+//
+// Copyright (c) 2026 Jellyfin & Jellyfin Contributors
+//
+
 import Observation
 import StoreKit
 import SwiftUI
@@ -22,9 +30,11 @@ final class SupportTipStore {
 
     func start() {
         guard updates == nil else { return }
+
         updates = Task { [weak self] in
             for await update in StoreKit.Transaction.updates {
                 guard let self else { return }
+
                 await self.complete(update)
             }
         }
@@ -38,6 +48,7 @@ final class SupportTipStore {
     func load() async {
         start()
         guard !loading else { return }
+
         loading = true
         message = nil
         defer { loading = false }
@@ -55,10 +66,11 @@ final class SupportTipStore {
 
     func purchase(_ product: Product) async {
         guard !purchasing, productIDs.contains(product.id), product.type == .consumable else { return }
+
         purchasing = true
         defer { purchasing = false }
         do {
-            await handle(try await product.purchase())
+            try await handle(product.purchase())
         } catch StoreKitError.userCancelled {
             // Closing Apple’s payment sheet is not an error.
         } catch {
@@ -67,24 +79,26 @@ final class SupportTipStore {
     }
 
     func handle(_ result: Product.PurchaseResult) async {
-            switch result {
-            case .success(let result): await complete(result)
-            case .pending:
-                message = "Your tip is awaiting approval. Apple will complete it when approved. You can keep using every feature."
-            case .userCancelled: break
-            @unknown default:
-                message = "The purchase has not completed. Please try again later."
-            }
+        switch result {
+        case let .success(result): await complete(result)
+        case .pending:
+            message = "Your tip is awaiting approval. Apple will complete it when approved. You can keep using every feature."
+        case .userCancelled: break
+        @unknown default:
+            message = "The purchase has not completed. Please try again later."
+        }
     }
 
     private func complete(_ result: VerificationResult<StoreKit.Transaction>) async {
         switch result {
-        case .verified(let transaction):
+        case let .verified(transaction):
             guard productIDs.contains(transaction.productID), transaction.productType == .consumable else { return }
+
             await transaction.finish()
             if transaction.revocationDate == nil {
                 message = "Thank you for supporting development! Every feature remains free for everyone."
             }
+
         case .unverified:
             message = "Apple could not verify this purchase. No additional purchase is needed; please try again later."
         }
@@ -92,8 +106,10 @@ final class SupportTipStore {
 }
 
 struct SupportDevelopmentView: View {
-    @Environment(\.dismiss) private var dismiss
-    @State private var store = SupportTipStore.shared
+    @Environment(\.dismiss)
+    private var dismiss
+    @State
+    private var store = SupportTipStore.shared
 
     var body: some View {
         NavigationStack {
@@ -130,7 +146,9 @@ struct SupportDevelopmentView: View {
                             .accessibilityIdentifier("support.tip." + (product.id.split(separator: ".").last.map(String.init) ?? ""))
                         }
                     }
-                    if store.purchasing { ProgressView("Waiting for the App Store…") }
+                    if store.purchasing {
+                        ProgressView("Waiting for the App Store…")
+                    }
                 } header: {
                     Text("Leave a tip")
                 } footer: {

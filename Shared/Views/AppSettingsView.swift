@@ -13,7 +13,8 @@ import SwiftUI
 
 struct AppSettingsView: View {
 
-    @State private var showingSupport = false
+    @State
+    private var showingSupport = false
 
     @Default(.selectUserUseSplashscreen)
     private var selectUserUseSplashscreen
@@ -62,7 +63,7 @@ struct AppSettingsView: View {
         Form(image: .jellyfinBlobBlue) {
             #if os(iOS)
             Section {
-                Button("Support Duofin", systemImage: "heart") { showingSupport = true }
+                Button("Support Reelfin", systemImage: "heart") { showingSupport = true }
                     .accessibilityIdentifier("settings.support")
             }
             #endif

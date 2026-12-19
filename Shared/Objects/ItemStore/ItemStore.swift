@@ -154,7 +154,8 @@ final class ItemStore {
         let patch = try ItemPatch(
             value: BaseItemDto(id: id, userData: data),
             fields: ["UserData"],
-            userDataFields: fields ?? Set(JSONSerialization.encode(data).keys)
+            userDataFields: fields ?? Set(JSONSerialization.encode(data).keys),
+            userDataIsAuthoritative: true
         )
         let update = try record.merge(patch, revision: token.revision, program: nil)
         if update.hasChanges {

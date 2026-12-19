@@ -314,6 +314,9 @@ final class UserSessionManager: ObservableObject {
             state = .signedIn
         }
 
+        #if os(iOS)
+        VideoDownloads.shared.activate(newSession)
+        #endif
         newSession?.didStart()
     }
 

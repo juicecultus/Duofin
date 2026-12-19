@@ -22,6 +22,12 @@ enum MediaPlayerItemResolver {
         try Task.checkCancellation()
         guard var initialItem = intent.entry.value else { throw ItemStore.StoreError.itemUnavailable }
 
+        #if os(iOS)
+        if let id = intent.configuration.downloadID, !profile.requiresHLS {
+            return try VideoDownloads.shared.resolve(id, intent: intent, profile: profile, session: userSession)
+        }
+        #endif
+
         if initialItem.type == .program {
             guard let channel = try await initialItem.getChannel(for: initialItem, userSession: userSession) else {
                 throw ErrorMessage(L10n.unknownError)

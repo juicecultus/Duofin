@@ -19,7 +19,14 @@ final class MPVMediaPlayer: VideoMediaPlayer, MediaPlayerOffsetProviding, MediaP
 
     let displayTitle = MediaPlayerType.mpv.displayTitle
     let playbackProfile = PlaybackProfile.local(.mpv)
-    let player = MPVPlayer(configuration: .init(audio: .init(audioSession: .hostManaged)))
+    // Keep a 15-second skip plus keyframe preroll in the network packet
+    // cache when bitrate permits. Local downloads retain automatic caching.
+    let player = MPVPlayer(configuration: .init(
+        audio: .init(audioSession: .hostManaged),
+        cache: .init(maximumBytes: 96 * 1024 * 1024, maximumBackBytes: 64 * 1024 * 1024),
+        initialBufferSeconds: .milliseconds(250),
+        networkCacheSeconds: .seconds(30)
+    ))
     private let textSubtitles = TextSubtitlePresentation()
     private(set) var videoState = VideoPlaybackState()
 
@@ -30,6 +37,8 @@ final class MPVMediaPlayer: VideoMediaPlayer, MediaPlayerOffsetProviding, MediaP
 
     @ObservationIgnored
     private var isSeekReload = false
+    @ObservationIgnored
+    private var stalledAudioRelease: Task<Void, Never>?
     @ObservationIgnored
     private var lastError: MPVPlayerError?
     @ObservationIgnored
@@ -132,11 +141,15 @@ final class MPVMediaPlayer: VideoMediaPlayer, MediaPlayerOffsetProviding, MediaP
         lastTracks = []
 
         cancelSeek()
+        releaseAudioOutput(whileStalled: false)
         lastError = nil
         pendingPlaybackStatus = nil
 
         textSubtitles.clear()
         player.stop()
+        #if os(iOS) || os(tvOS)
+        UIApplication.shared.isIdleTimerDisabled = false
+        #endif
 
         videoState = VideoPlaybackState()
     }
@@ -255,6 +268,26 @@ final class MPVMediaPlayer: VideoMediaPlayer, MediaPlayerOffsetProviding, MediaP
 
     /// MPVUI publishes through Observation. Observe it here so timing and state
     /// continue to reach the mediaSession when no video view is mounted.
+    /// mpv's AVFoundation audio output keeps a core busy for as long as playback
+    /// is paused waiting for the network. Reloading the output closes it until
+    /// playback resumes; mpv opens it again by itself.
+    private func releaseAudioOutput(whileStalled stalled: Bool) {
+        guard stalled else {
+            stalledAudioRelease?.cancel()
+            stalledAudioRelease = nil
+            return
+        }
+        guard stalledAudioRelease == nil else { return }
+
+        stalledAudioRelease = Task { [weak self] in
+            // Ignore the short pauses of ordinary buffering.
+            try? await Task.sleep(for: .seconds(1.5))
+            guard !Task.isCancelled, let self, player.bufferStatus.isBuffering else { return }
+
+            player.command("ao-reload")
+        }
+    }
+
     private func observePlayback(of item: MediaPlayerItem) {
         let observation = ObservationToken { [player] in
             (
@@ -286,6 +319,16 @@ final class MPVMediaPlayer: VideoMediaPlayer, MediaPlayerOffsetProviding, MediaP
 
         guard information.sourceURL == item.url else { return }
 
+        #if os(iOS) || os(tvOS)
+        // mpv draws through a sample-buffer layer, which does not hold the screen
+        // awake the way the system player does. Without this the device dims and
+        // locks mid-film. Released on pause so a paused video can still lock.
+        let keepAwake = state == .playing && !isPaused
+        if UIApplication.shared.isIdleTimerDisabled != keepAwake {
+            UIApplication.shared.isIdleTimerDisabled = keepAwake
+        }
+        #endif
+
         mediaSession?.playerDidUpdatePosition(position, from: self)
 
         mediaSession?.playerDidUpdate(
@@ -298,6 +341,10 @@ final class MPVMediaPlayer: VideoMediaPlayer, MediaPlayerOffsetProviding, MediaP
                 isBuffering: buffer.isBuffering
             ),
             from: self
+        )
+
+        releaseAudioOutput(
+            whileStalled: buffer.isBuffering && diagnostics.startLatencySeconds != nil && state != .seeking
         )
 
         let observed: MediaSession.PlaybackRequestStatus = isPaused ? .paused : .playing

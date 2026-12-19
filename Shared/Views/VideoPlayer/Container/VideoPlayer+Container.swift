@@ -634,6 +634,7 @@ extension VideoPlayer {
             probe.translatesAutoresizingMaskIntoConstraints = false
             probe.report = { [weak self] geometry in
                 guard let self, self.laptopDivision != geometry.laptopDivision else { return }
+
                 self.laptopDivision = geometry.laptopDivision
                 self.cancelSupplementPan()
                 self.adjustConstraints(isCompact: UIDevice.isPhone && self.view.bounds.size.isPortrait)
@@ -695,8 +696,10 @@ extension VideoPlayer {
         }
 
         #if os(iOS)
-        @objc private func revealLaptopControls() {
+        @objc
+        private func revealLaptopControls() {
             guard laptopDivision != nil else { return }
+
             viewState.showControls()
         }
         #endif

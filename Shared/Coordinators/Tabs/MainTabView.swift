@@ -19,6 +19,13 @@ struct MainTabView: View {
     private var tabBarPlacement
     #endif
 
+    #if os(iOS)
+    @ObservedObject
+    private var downloads = VideoDownloads.shared
+    @Environment(\.scenePhase)
+    private var scenePhase
+    #endif
+
     @InjectedObject(\.userSessionManager)
     private var userSessionManager
 
@@ -33,8 +40,11 @@ struct MainTabView: View {
         #if os(iOS)
         TabCoordinator {
             TabItem.contentGroup(provider: DefaultContentGroupProvider())
-            TabItem.search
             TabItem.media
+            TabItem(id: "downloads", title: L10n.downloads, systemImage: "arrow.down.circle.fill") {
+                DownloadsView()
+            }
+            TabItem.search
         }
         #else
         TabCoordinator {
@@ -81,12 +91,20 @@ struct MainTabView: View {
         .environment(\.tabItemSelected, tab.publisher)
     }
 
+    private func searchRole(for item: TabItem) -> TabRole? {
+        #if os(iOS)
+        nil
+        #else
+        item.id == TabItem.search.id ? .search : nil
+        #endif
+    }
+
     private func tabView() -> some View {
         TabView(selection: $tabCoordinator.selectedTabID) {
             ForEach(tabCoordinator.tabs, id: \.item.id) { tab in
                 Tab(
                     value: tab.item.id,
-                    role: tab.item.id == TabItem.search.id ? .search : nil
+                    role: searchRole(for: tab.item)
                 ) {
                     #if os(tvOS)
                     GeometryReader { proxy in
@@ -127,8 +145,21 @@ struct MainTabView: View {
 
     var body: some View {
         tabContent()
-            .onChange(of: userSessionManager.pendingDeepLink) {
-                routePendingDeepLink(userSessionManager.consumePendingDeepLink())
+            #if os(iOS)
+                .alert("Downloads", isPresented: Binding(
+                    get: { downloads.message != nil },
+                    set: { if !$0 { downloads.message = nil } }
+                )) {
+                    Button("OK", role: .cancel) {}
+                } message: {
+                    Text(downloads.message ?? "")
+                }
+                .onChange(of: scenePhase) {
+                    if scenePhase == .active { downloads.syncProgress() }
+                }
+            #endif
+                .onChange(of: userSessionManager.pendingDeepLink) {
+                    routePendingDeepLink(userSessionManager.consumePendingDeepLink())
             }
             .onReceive(userSessionManager.routePublisher) { route in
                 Task { @MainActor in

@@ -32,6 +32,7 @@ struct MediaPlaybackConfiguration {
     var customDeviceProfileAction = Defaults[.VideoPlayer.Playback.customDeviceProfileAction]
     var customDeviceProfiles = StoredValues[.User.customDeviceProfiles]
     var previewImageScrubbing = StoredValues[.User.previewImageScrubbing]
+    var downloadID: UUID?
     var startSeconds: Duration?
     var resumeOffset: Duration = .seconds(Defaults[.VideoPlayer.resumeOffset])
     var audioOffset: Duration = .zero
@@ -39,8 +40,6 @@ struct MediaPlaybackConfiguration {
     var secondarySubtitleOffset: Duration = .zero
     var disabledSubtitleTracks: SubtitleTrackSelection?
     var continuation: MediaPlaybackContinuation?
-
-    init() {}
 
     func mediaSource(in item: BaseItemDto) -> MediaSourceInfo? {
         if let mediaSourceID {

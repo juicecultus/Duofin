@@ -23,7 +23,7 @@ protocol _StoredValueObservable<Value>: ObservableObject {
 final class _GenericStoredValueObservation<Value: Storable>: ObservableObject {
 
     private let key: StoredValues.Key<Value>
-    private var observable: (any _StoredValueObservable<Value>)!
+    private var observable: any _StoredValueObservable<Value>!
 
     var value: Value {
         get {

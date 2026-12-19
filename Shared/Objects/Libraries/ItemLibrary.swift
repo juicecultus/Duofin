@@ -18,6 +18,8 @@ struct ItemLibrary: MediaLibrary, SearchablePagingLibrary, WithRandomElementLibr
 
         var grouping: BaseItemDto.Grouping?
         var filters: ItemFilterCollection
+        /// Only Ultra HD video, as the server classifies it.
+        var only4K = false
 
         static let `default`: Self = .init(
             grouping: nil,
@@ -62,7 +64,13 @@ struct ItemLibrary: MediaLibrary, SearchablePagingLibrary, WithRandomElementLibr
                 Picker(
                     selection: environment.map(
                         getter: { $0.grouping },
-                        setter: { .init(grouping: $0, filters: environment.wrappedValue.filters) }
+                        setter: {
+                            .init(
+                                grouping: $0,
+                                filters: environment.wrappedValue.filters,
+                                only4K: environment.wrappedValue.only4K
+                            )
+                        }
                     )
                 ) {
                     ForEach(groupings.elements) { grouping in
@@ -78,6 +86,21 @@ struct ItemLibrary: MediaLibrary, SearchablePagingLibrary, WithRandomElementLibr
                 }
                 .pickerStyle(.menu)
             }
+
+            Toggle(
+                "4K Only",
+                systemImage: "4k.tv",
+                isOn: environment.map(
+                    getter: { $0.only4K },
+                    setter: {
+                        .init(
+                            grouping: environment.wrappedValue.grouping,
+                            filters: environment.wrappedValue.filters,
+                            only4K: $0
+                        )
+                    }
+                )
+            )
         }
         .eraseToAnyView()
     }
@@ -114,11 +137,93 @@ struct ItemLibrary: MediaLibrary, SearchablePagingLibrary, WithRandomElementLibr
             pageState: pageState
         )
         parameters.userID = pageState.userSession.user.id
+        if environment.only4K { parameters.isIs4K = true }
+
+        if showsGroupedCollection(environment: environment) {
+            return try await groupedCollectionPage(environment: environment, pageState: pageState)
+        }
 
         let request = Paths.getItems(parameters: parameters)
         let response = try await pageState.userSession.client.send(request)
 
         return try pageState.items(from: response)
+    }
+
+    /// A collection opened with the default sort and no filters shows its grouped
+    /// contents; any sort or filter falls back to a plain list of its items.
+    private func showsGroupedCollection(environment: Environment) -> Bool {
+        parent.libraryType == .boxSet &&
+            !environment.only4K &&
+            !environment.filters.hasQueryableFilters &&
+            environment.filters.sortBy == [.sortName] &&
+            environment.filters.sortOrder == [.ascending]
+    }
+
+    /// What a collection shows: other collections that share its movies as single
+    /// tiles, then the movies and series that belong to no other collection.
+    ///
+    /// The server can group a collection's movies, but it then lists the collection
+    /// inside itself and hides its ungrouped movies there, so the grouping is
+    /// assembled here from plain queries.
+    private func groupedCollectionPage(
+        environment: Environment,
+        pageState: LibraryPageState
+    ) async throws -> [ItemPatch] {
+        guard pageState.pageOffset == 0, let collectionID = parent.id else {
+            return try pageState.items(assembled: BaseItemDtoQueryResult(items: []))
+        }
+
+        let session = pageState.userSession
+        let client = session.client
+
+        var direct = makeBaseItemParameters(environment: environment)
+        direct.userID = session.user.id
+        direct.isRecursive = false
+        direct.limit = 1000
+
+        var grouped = direct
+        grouped.isRecursive = true
+        grouped.includeItemTypes = nil
+        grouped.excludeItemTypes = [.season, .episode]
+        grouped.isCollapseBoxSetItems = true
+
+        async let directItems = client.send(Paths.getItems(parameters: direct)).value.items
+        async let groupedItems = client.send(Paths.getItems(parameters: grouped)).value.items
+
+        let children = try await directItems ?? []
+        let nested = try await (groupedItems ?? []).filter { $0.type == .boxSet && $0.id != collectionID }
+
+        // Which direct children already sit inside one of the nested collections.
+        let members = try await withThrowingTaskGroup(of: [String].self) { group in
+            for collection in nested {
+                guard let id = collection.id else { continue }
+
+                var parameters = Paths.GetItemsParameters()
+                parameters.userID = session.user.id
+                parameters.parentID = id
+                parameters.isRecursive = false
+                parameters.limit = 1000
+                parameters.enableUserData = false
+                let request = Paths.getItems(parameters: parameters)
+                group.addTask {
+                    try await client.send(request).value.items?.compactMap(\.id) ?? []
+                }
+            }
+            var all = Set<String>()
+            for try await ids in group { all.formUnion(ids) }
+            return all
+        }
+
+        let nestedIDs = Set(nested.compactMap(\.id))
+        let loose = children.filter { item in
+            guard let id = item.id else { return true }
+
+            return !nestedIDs.contains(id) && !members.contains(id)
+        }
+        let combined = (nested + loose).sorted {
+            ($0.sortName ?? $0.name ?? "").localizedStandardCompare($1.sortName ?? $1.name ?? "") == .orderedAscending
+        }
+        return try pageState.items(assembled: BaseItemDtoQueryResult(items: combined, totalRecordCount: combined.count))
     }
 
     func retrieveRandomElement(
@@ -132,6 +237,7 @@ struct ItemLibrary: MediaLibrary, SearchablePagingLibrary, WithRandomElementLibr
         parameters.limit = 1
         parameters.sortBy = [.random]
         parameters.userID = pageState.userSession.user.id
+        if environment.only4K { parameters.isIs4K = true }
 
         let request = Paths.getItems(parameters: parameters)
         let response = try await pageState.userSession.client.send(request)
@@ -153,6 +259,7 @@ struct ItemLibrary: MediaLibrary, SearchablePagingLibrary, WithRandomElementLibr
         )
         parameters.searchTerm = filterViewModel.staticFilters.query ?? query
         parameters.userID = pageState.userSession.user.id
+        if environment.only4K { parameters.isIs4K = true }
 
         let request = Paths.getItems(parameters: parameters)
         let response = try await pageState.userSession.client.send(request)

@@ -8,6 +8,7 @@
 
 import CollectionVGrid
 import Defaults
+import FactoryKit
 import JellyfinAPI
 import SwiftUI
 @_spi(Advanced) import SwiftUIIntrospect
@@ -20,6 +21,9 @@ struct PagingLibraryView<Library: PagingLibrary>: View where Library.Element: Li
     }
 
     typealias Element = Library.Element
+
+    @Environment(\.layoutDirection)
+    private var layoutDirection
 
     @Environment(\.duoGeometry)
     private var duoGeometry
@@ -118,14 +122,10 @@ struct PagingLibraryView<Library: PagingLibrary>: View where Library.Element: Li
             insets.trailing = frame.safeAreaInsets.trailing
         }
 
-        // Use the navigation pane's measured window safe area as well: filter
-        // drawers can otherwise report zero horizontal insets to the collection.
-        // Equal margins keep the grid centred and clear of either controls rail.
-        let horizontal = max(insets.leading, insets.trailing,
-                             duoGeometry.safeArea.left + EdgeInsets.itemSpacing,
-                             duoGeometry.safeArea.right + EdgeInsets.itemSpacing)
-        insets.leading = horizontal
-        insets.trailing = horizontal
+        let left = duoGeometry.safeArea.left + EdgeInsets.itemSpacing
+        let right = duoGeometry.safeArea.right + EdgeInsets.itemSpacing
+        insets.leading = max(insets.leading, layoutDirection == .leftToRight ? left : right)
+        insets.trailing = max(insets.trailing, layoutDirection == .leftToRight ? right : left)
         return insets
         #endif
     }
@@ -218,13 +218,13 @@ struct PagingLibraryView<Library: PagingLibrary>: View where Library.Element: Li
                     ProgressView()
                         .duoCenteredState()
                         #if os(tvOS)
-                            .coordinatedFocus(.placeholder)
+                        .coordinatedFocus(.placeholder)
                         #endif
 
                 case .content:
                     if viewModel.isSearchActive, viewModel.background.is(.searching) {
                         ProgressView()
-                        .duoCenteredState()
+                            .duoCenteredState()
                     } else if viewModel.displayedElements.isEmpty {
                         ContentUnavailableView(
                             viewModel.isSearchActive ? L10n.noResults.localizedCapitalized : L10n.noItems.localizedCapitalized,
@@ -248,11 +248,11 @@ struct PagingLibraryView<Library: PagingLibrary>: View where Library.Element: Li
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .animation(.linear(duration: 0.2), value: viewModel.background.is(.gettingNextPage))
         .animation(.linear(duration: 0.2), value: viewModel.background.is(.searching))
-        .animation(.linear(duration: 0.2), value: viewModel.elements)
-        .animation(.linear(duration: 0.2), value: viewModel.searchElements)
         .navigationTitle(displayTitle ?? viewModel.library.parent.displayTitle)
+        #if os(iOS)
+        .modifier(LibraryTotalsSubtitle(parent: viewModel.library.parent as? BaseItemDto))
+        #endif
         .errorMessage($viewModel.error)
         .onPreferenceChange(IsSafeAreaBarApplied.self) { newValue in
             isSafeAreaBarApplied = newValue
@@ -297,3 +297,65 @@ struct PagingLibraryView<Library: PagingLibrary>: View where Library.Element: Li
         #endif
     }
 }
+
+#if os(iOS)
+/// Shows "781 movies · 54 played · 727 unplayed" under a movie or show library's title.
+///
+/// The server groups movies into collections when browsing but not when filtering
+/// by watched state, so a browsing total and the played and unplayed totals
+/// disagree. Counting with collections expanded makes the three add up, while
+/// the grid keeps showing collections.
+private struct LibraryTotalsSubtitle: ViewModifier {
+
+    let parent: BaseItemDto?
+
+    @State
+    private var text = ""
+
+    private var countedType: BaseItemKind? {
+        switch parent?.collectionType {
+        case .movies: .movie
+        case .tvshows: .series
+        default: nil
+        }
+    }
+
+    func body(content: Content) -> some View {
+        Group {
+            if #available(iOS 26, *) {
+                content.navigationSubtitle(text)
+            } else {
+                content
+            }
+        }
+        .task(id: parent?.id) { await load() }
+    }
+
+    private func load() async {
+        guard let type = countedType, let id = parent?.id,
+              let session = Container.shared.currentUserSession()
+        else {
+            text = ""
+            return
+        }
+
+        func count(played: Bool?) async throws -> Int {
+            var parameters = Paths.GetItemsParameters()
+            parameters.userID = session.user.id
+            parameters.parentID = id
+            parameters.isRecursive = true
+            parameters.includeItemTypes = [type]
+            parameters.isPlayed = played
+            parameters.isCollapseBoxSetItems = false
+            parameters.limit = 0
+            parameters.enableTotalRecordCount = true
+            return try await session.client.send(Paths.getItems(parameters: parameters)).value.totalRecordCount ?? 0
+        }
+
+        guard let total = try? await count(played: nil), let played = try? await count(played: true) else { return }
+
+        let noun = type == .series ? "shows" : "movies"
+        text = "\(total) \(noun) · \(played) played · \(max(0, total - played)) unplayed"
+    }
+}
+#endif

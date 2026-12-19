@@ -26,7 +26,7 @@ struct AboutAppView: View {
                         .aspectRatio(1, contentMode: .fit)
                         .frame(height: 150)
 
-                    Text(verbatim: "Duofin")
+                    Text(verbatim: "Reelfin")
                     Text("Independent Jellyfin client, based on Swiftfin.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)

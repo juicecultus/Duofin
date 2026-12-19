@@ -82,6 +82,10 @@ extension BaseItemDto: LibraryParent {
 
     func isRecursiveCollection(for grouping: Grouping?) -> Bool {
         guard !isFolderCollection else { return false }
+
+        // A collection or playlist lists only its direct children. Listing it
+        // recursively also returns every season and episode of a series it holds.
+        guard libraryType != .boxSet, libraryType != .playlist else { return false }
         guard let collectionType, libraryType != .userView else { return true }
 
         if grouping == .episodes || grouping == .seasons {

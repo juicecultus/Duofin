@@ -13,19 +13,20 @@ struct SettingsBarButton: View {
     let server: ServerState
     let user: UserState
     let action: () -> Void
-    @State private var showingSupport = false
+    @State
+    private var showingSupport = false
 
     var body: some View {
         Menu {
             Button(action: action) { Label(L10n.settings, systemImage: "gearshape") }
             Button { showingSupport = true } label: {
-                Label("Support Duofin", systemImage: "heart")
+                Label("Support Reelfin", systemImage: "heart")
             }
             .accessibilityIdentifier("navigation.more.support")
         } label: {
-            Image(systemName: "ellipsis")
+            Image(systemName: "gearshape")
         }
-        .accessibilityLabel("More")
+        .accessibilityLabel(L10n.settings)
         .accessibilityIdentifier("navigation.more")
         .sheet(isPresented: $showingSupport) { SupportDevelopmentView() }
     }

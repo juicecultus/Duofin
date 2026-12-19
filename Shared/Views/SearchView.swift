@@ -14,6 +14,11 @@ struct SearchView: View {
     @Default(.Customization.Search.enabledDrawerFilters)
     private var enabledDrawerFilters
 
+    #if os(iOS)
+    @EnvironmentObject
+    private var tabCoordinator: TabCoordinator
+    #endif
+
     @FocusState
     private var isSearchFocused: Bool
 
@@ -96,13 +101,19 @@ struct SearchView: View {
                 .focusSection()
             }
         }
+        #if os(tvOS)
         .ignoresSafeArea(edges: .horizontal)
+        #endif
         .scrollIndicators(.hidden)
         .animation(.linear(duration: 0.2), value: viewModel.state)
+        #if os(tvOS)
         .ignoresSafeArea(.keyboard)
+        #endif
         .navigationTitle(L10n.search)
         .toolbarTitleDisplayMode(.inline)
+        #if os(tvOS)
         .searchFocused($isSearchFocused)
+        #endif
         .onReceive(tabItemSelected) { event in
             if event.isRepeat, event.isRoot {
                 isSearchFocused = true
@@ -114,10 +125,42 @@ struct SearchView: View {
         .onChange(of: searchQuery) {
             viewModel.search(query: searchQuery)
         }
+        #if os(iOS)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            HStack(spacing: 12) {
+                HStack {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundStyle(.secondary)
+                    TextField(L10n.search, text: $searchQuery)
+                        .focused($isSearchFocused)
+                        .submitLabel(.search)
+                        .accessibilityIdentifier("library.search.field")
+                }
+                .padding(.horizontal, 14)
+                .frame(minHeight: 44)
+                .background(.thinMaterial, in: Capsule())
+
+                Button {
+                    isSearchFocused = false
+                    tabCoordinator.selectedTabID = tabCoordinator.previousContentTabID ?? tabCoordinator.tabs.first?.item.id
+                } label: {
+                    Image(systemName: "xmark")
+                        .frame(width: 44, height: 44)
+                }
+                .background(.thinMaterial, in: Circle())
+                .accessibilityLabel(L10n.close)
+                .accessibilityIdentifier("library.search.close")
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 4)
+            .background(.background)
+        }
+        #else
         .searchable(
             text: $searchQuery,
             prompt: L10n.search
         )
+        #endif
         .environmentObject(focusCoordinator)
         #if os(tvOS)
         .modifier(SearchSafeAreaModifier())

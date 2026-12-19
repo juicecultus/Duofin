@@ -229,7 +229,11 @@ final class ServerConnectionManager: ObservableObject {
 
     @Function(\Action.Cases._resolutionDidUpdate)
     private func __resolutionDidUpdate(_ resolution: Resolution) {
-        // no-op, just for state transition
+        #if os(iOS)
+        if case .connected = resolution {
+            VideoDownloads.shared.syncProgress()
+        }
+        #endif
     }
 
     private func contextDidUpdate(_ context: NetworkConnectionContext) {
