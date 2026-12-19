@@ -30,6 +30,6 @@
 		<true/>
 	</dict>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Reelfin uses the local network to connect to your Jellyfin server.</string>
+	<string>Reelfin searches your local network for Jellyfin servers and connects to the one you select.</string>
 </dict>
 </plist>

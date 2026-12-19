@@ -34,7 +34,7 @@ targets:
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         LSApplicationCategoryType: public.app-category.video
         LSMinimumSystemVersion: "27.0"
-        NSLocalNetworkUsageDescription: Reelfin uses the local network to connect to your Jellyfin server.
+        NSLocalNetworkUsageDescription: Reelfin searches your local network for Jellyfin servers and connects to the one you select.
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
     entitlements:
@@ -42,6 +42,7 @@ targets:
       properties:
         com.apple.security.app-sandbox: true
         com.apple.security.network.client: true
+        com.apple.security.network.server: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.ratedcounsel.reelfin.mac
@@ -50,7 +51,7 @@ targets:
         MACOSX_DEPLOYMENT_TARGET: "27.0"
         ENABLE_HARDENED_RUNTIME: YES
         MARKETING_VERSION: "1.1"
-        CURRENT_PROJECT_VERSION: 25
+        CURRENT_PROJECT_VERSION: 26
         CODE_SIGN_STYLE: Manual
         CODE_SIGN_IDENTITY: "-"
         DEVELOPMENT_TEAM: ""

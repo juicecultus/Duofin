@@ -22,6 +22,10 @@ struct SignInView: View {
     private var error: String?
     @State
     private var quickConnectTask: Task<Void, Never>?
+    @State private var nearby: [JellyfinClient.PublicServer] = []
+    @State private var scanID = UUID()
+    @State private var scanning = true
+    @State private var scanFailed = false
 
     var body: some View {
         ZStack {
@@ -58,10 +62,64 @@ struct SignInView: View {
 
     private var connect: some View {
         VStack(spacing: 14) {
-            Text("Connect to your Jellyfin server").foregroundStyle(.secondary)
+            HStack {
+                Text("Nearby Servers").font(.headline)
+                Spacer()
+                if scanning {
+                    ProgressView().controlSize(.small)
+                }
+                Button {
+                    scanID = UUID()
+                } label: {
+                    Label("Search Again", systemImage: "arrow.clockwise")
+                }
+                .disabled(scanning || isWorking)
+            }
+            if nearby.isEmpty {
+                Text(scanning ? "Looking for Jellyfin servers…" :
+                    (scanFailed ? "Couldn’t search the local network." : "No servers found.") +
+                    " Check Local Network access in System Settings or enter an address below.")
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                ScrollView {
+                    VStack(spacing: 4) {
+                        ForEach(nearby) { item in
+                            Button {
+                                address = item.url.absoluteString
+                                connectToServer()
+                            } label: {
+                                HStack(spacing: 10) {
+                                    Image(systemName: "server.rack").font(.title2)
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(verbatim: item.name).font(.headline)
+                                        Text(verbatim: item.url.absoluteString)
+                                            .foregroundStyle(.secondary)
+                                            .truncationMode(.middle)
+                                    }
+                                    .lineLimit(1)
+                                    Spacer()
+                                    Image(systemName: "chevron.right").foregroundStyle(.secondary)
+                                }
+                                .frame(maxWidth: .infinity, minHeight: 42)
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.bordered)
+                            .disabled(isWorking)
+                            .help(item.url.absoluteString)
+                        }
+                    }
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .frame(height: CGFloat(min(nearby.count, 3)) * 60)
+            }
+            Divider()
+            Text("Enter a server address").frame(maxWidth: .infinity, alignment: .leading)
             TextField("Server address", text: $address, prompt: Text("http://192.168.1.10:8096"))
                 .textFieldStyle(.roundedBorder)
                 .textContentType(.URL)
+                .disabled(isWorking)
                 .onSubmit(connectToServer)
             Button(action: connectToServer) {
                 Text("Connect").frame(maxWidth: .infinity)
@@ -70,9 +128,31 @@ struct SignInView: View {
             .controlSize(.large)
             .disabled(address.trimmingCharacters(in: .whitespaces).isEmpty || isWorking)
         }
+        .task(id: scanID) {
+            scanning = true
+            scanFailed = false
+            nearby.removeAll()
+            do {
+                for try await item in JellyfinClient.discover() {
+                    guard !Task.isCancelled else { return }
+                    let url = item.url
+                    guard let scheme = url.scheme?.lowercased(), ["http", "https"].contains(scheme),
+                          let host = url.host(), !host.isEmpty, url.user == nil, url.password == nil,
+                          url.query == nil, url.fragment == nil, !item.id.isEmpty,
+                          !nearby.contains(where: { $0.id == item.id || $0.url == url })
+                    else { continue }
+                    nearby.append(item)
+                }
+            } catch {
+                guard !Task.isCancelled else { return }
+                scanFailed = true
+            }
+            if !Task.isCancelled { scanning = false }
+        }
     }
 
     private func connectToServer() {
+        guard !isWorking else { return }
         var text = address.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
         if !text.contains("://") { text = "http://" + text }
@@ -137,11 +217,13 @@ struct SignInView: View {
 
             Button("Use a Different Server") {
                 quickConnectTask?.cancel()
+                password = ""
                 quickConnectCode = nil
                 self.server = nil
                 error = nil
             }
             .buttonStyle(.link)
+            .disabled(isWorking)
         }
         .textFieldStyle(.roundedBorder)
     }
